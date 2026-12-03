@@ -17,6 +17,26 @@ The **top 10 stories from each source**, in the order the publisher lists them. 
 
 **سب** (All) plays one story from each source in turn. The sources are in [`Models.kt`](app/src/main/java/com/mailmirza/urdunews/data/Models.kt) and Settings on the TV switches each one on or off.
 
+## Screenshots
+
+On a TCL Android TV, 3 Dec 2026.
+
+**A story playing**: Jang's top stories, with the buttons row open (▼):
+
+![A story from Jang playing](docs/screenshots/player-jang.jpg)
+
+**سب (All)**: one story from each source in turn, with the Up next strip:
+
+![The All tab with the buttons row](docs/screenshots/player-buttons.jpg)
+
+**Choose a source (▲)**:
+
+![The source picker](docs/screenshots/source-picker.jpg)
+
+**Settings**: font, text size and sources:
+
+![The Settings screen](docs/screenshots/settings.jpg)
+
 ## On screen
 
 - **Urdu news, English controls.** Headlines, descriptions, source names and the date are in Urdu. Buttons, hints and Settings are in English.
