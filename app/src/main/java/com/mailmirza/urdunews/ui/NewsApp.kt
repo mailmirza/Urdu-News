@@ -337,7 +337,7 @@ private fun Player(
             Column(
                 Modifier
                     .weight(1f)
-                    .padding(start = Side, end = Side, top = 12.dp)
+                    .padding(start = Side, end = Side, top = 4.dp)
             ) {
                 if (article == null) {
                     Text(
@@ -370,7 +370,7 @@ private fun Player(
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(
                     Modifier.onPreviewKeyEvent { e ->
                         if (!buttonsOn) return@onPreviewKeyEvent false
@@ -420,7 +420,7 @@ private fun Player(
                         else -> "▲ ذرائع · ◀ اگلی ▶ پچھلی · OK روکیں · ▼ QR اور مزید"
                     },
                     color = Muted,
-                    fontSize = 11.sp,
+                    fontSize = 8.sp,
                     modifier = Modifier.padding(start = 12.dp),
                 )
             }
@@ -465,7 +465,7 @@ private fun Backdrop(article: Article?, region: Region, onPhoto: (Boolean) -> Un
             Text(
                 article.sourceName,
                 color = White.copy(alpha = 0.07f),
-                fontSize = 64.sp,
+                fontSize = 52.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 modifier = Modifier
@@ -549,11 +549,11 @@ private fun TopBar(state: NewsUiState, region: Region) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = Side, end = Side, top = 18.dp, bottom = 6.dp),
+            .padding(start = Side, end = Side, top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("اردو", color = Red, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(" خبریں", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text("اردو", color = Red, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(" خبریں", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(22.dp))
         state.allRegions.forEach { r ->
             val active = r.id == region.id
@@ -565,7 +565,7 @@ private fun TopBar(state: NewsUiState, region: Region) {
                     hasStories -> Color(0xFFBBBBBB)
                     else -> Color(0xFF555555)
                 },
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1,
                 modifier = Modifier
@@ -583,13 +583,13 @@ private fun TopBar(state: NewsUiState, region: Region) {
                 else -> "آخری اپ ڈیٹ ${clockTime(state.lastRefresh)}"
             },
             color = Dim,
-            fontSize = 10.sp,
+            fontSize = 8.sp,
             modifier = Modifier.padding(end = 14.dp),
         )
         Text(
             dateLine(now),
             color = White,
-            fontSize = 12.sp,
+            fontSize = 10.sp,
         )
     }
 }
@@ -601,7 +601,7 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
             Text(
                 region.label,
                 color = White,
-                fontSize = 13.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .background(regionColor(region), RoundedCornerShape(3.dp))
@@ -610,19 +610,19 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
             Text(
                 position,
                 color = tint(region),
-                fontSize = 13.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 10.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             a.title,
             color = White,
-            fontSize = 28.sp,
-            lineHeight = 56.sp,
+            fontSize = 20.sp,
+            lineHeight = 40.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -632,8 +632,8 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
             Text(
                 a.summary,
                 color = Light,
-                fontSize = 15.sp,
-                lineHeight = 31.sp,
+                fontSize = 12.sp,
+                lineHeight = 25.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -656,7 +656,7 @@ internal fun PlayerButton(label: String, enabled: Boolean, onClick: () -> Unit, 
         scale = ButtonDefaults.scale(focusedScale = 1.06f),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
     ) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -667,19 +667,19 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
         Modifier
             .fillMaxWidth()
             .background(Color(0x9E000000))
-            .padding(horizontal = Side, vertical = 13.dp),
+            .padding(horizontal = Side, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             if (region.id == Regions.ALL.id) "آگے" else "آگے\n${region.label}",
             color = tint(region),
-            fontSize = 12.sp,
+            fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.width(96.dp),
         )
         if (upcoming.isEmpty()) {
-            Text("${region.label} کی آخری خبر", color = Dim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text("${region.label} کی آخری خبر", color = Dim, fontSize = 10.sp, modifier = Modifier.weight(1f))
         } else {
             upcoming.forEach { a ->
                 val r = state.regionOfFeed(a.sourceId) ?: region
@@ -693,15 +693,15 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
                         Text(
                             a.sourceName,
                             color = tint(r),
-                            fontSize = 10.sp,
+                            fontSize = 8.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             a.title,
                             color = Light,
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
+                            fontSize = 10.sp,
+                            lineHeight = 20.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -713,7 +713,7 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
         Text(
             if (thenRegion != null) "پھر: ${thenRegion.label} ‹" else "پھر: دوبارہ شروع ‹",
             color = Color(0xFFCCCCCC),
-            fontSize = 10.sp,
+            fontSize = 8.sp,
             modifier = Modifier.padding(start = 4.dp),
         )
     }
@@ -724,7 +724,7 @@ private fun Thumb(a: Article, region: Region) {
     val shape = RoundedCornerShape(4.dp)
     Box(
         Modifier
-            .size(86.dp, 49.dp)
+            .size(72.dp, 41.dp)
             .clip(shape)
             .background(Brush.linearGradient(listOf(regionColor(region), Color(0xFF1C1C1C))))
     ) {
@@ -760,11 +760,11 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                 .padding(start = Side, end = Side, bottom = 44.dp)
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("ذریعہ منتخب کریں", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("ذریعہ منتخب کریں", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(
                     "◀ ▶ چنیں · OK چلائیں · BACK بند کریں",
                     color = Dim,
-                    fontSize = 11.sp,
+                    fontSize = 9.sp,
                     modifier = Modifier.padding(start = 14.dp, bottom = 3.dp),
                 )
             }
@@ -804,7 +804,7 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                                 )
                                 .padding(14.dp)
                         ) {
-                            Text(r.label, color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(r.label, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Text(
                                 feeds,
                                 color = Color(0xFFDDDDDD),
@@ -818,8 +818,8 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                                 Text(
                                     it.title,
                                     color = Color(0xFFEEEEEE),
-                                    fontSize = 10.sp,
-                                    lineHeight = 21.sp,
+                                    fontSize = 9.sp,
+                                    lineHeight = 19.sp,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -827,7 +827,7 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                             Text(
                                 "${list.size} خبریں" + if (r.id == current.id) " · ابھی چل رہا ہے" else "",
                                 color = White,
-                                fontSize = 10.sp,
+                                fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
@@ -868,7 +868,7 @@ private fun QrOverlay(article: Article, focus: FocusRequester, onClose: () -> Un
             Text(
                 "پوری خبر پڑھنے کے لیے فون سے اسکین کریں",
                 color = White,
-                fontSize = 15.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(hostOf(article.link), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))

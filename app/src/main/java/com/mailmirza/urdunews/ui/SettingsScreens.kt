@@ -40,11 +40,11 @@ import kotlinx.coroutines.delay
 @Composable
 private fun ScreenTitle(subtitle: String, hint: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("اردو", color = Red, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(" خبریں", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("  ·  $subtitle", color = Muted, fontSize = 18.sp, modifier = Modifier.padding(start = 6.dp))
+        Text("اردو", color = Red, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(" خبریں", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("  ·  $subtitle", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
         Box(Modifier.weight(1f))
-        Text(hint, color = Dim, fontSize = 12.sp)
+        Text(hint, color = Dim, fontSize = 9.sp)
     }
 }
 
@@ -104,7 +104,7 @@ internal fun SourcesScreen(state: NewsUiState, vm: NewsViewModel) {
                         Box(
                             Modifier
                                 .width(7.dp)
-                                .height(62.dp)
+                                .height(52.dp)
                                 .background(
                                     if (f.enabled) regionColor(region) else Color(0xFF444444),
                                     RoundedCornerShape(topStart = 5.dp, bottomStart = 5.dp),
@@ -115,11 +115,11 @@ internal fun SourcesScreen(state: NewsUiState, vm: NewsViewModel) {
                                 .weight(1f)
                                 .padding(start = 14.dp, top = 2.dp, bottom = 2.dp)
                         ) {
-                            Text(f.name, color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(f.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Text(
                                 status,
                                 color = if (f.enabled && row?.error != null) ErrorText else Muted,
-                                fontSize = 11.sp,
+                                fontSize = 9.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -127,14 +127,14 @@ internal fun SourcesScreen(state: NewsUiState, vm: NewsViewModel) {
                         Text(
                             hostOf(f.url),
                             color = Dim,
-                            fontSize = 11.sp,
+                            fontSize = 9.sp,
                             maxLines = 1,
                             modifier = Modifier.padding(end = 16.dp),
                         )
                         Text(
                             if (f.enabled) "آن" else "آف",
                             color = if (f.enabled) Green else Dim,
-                            fontSize = 15.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.width(36.dp),
                         )
