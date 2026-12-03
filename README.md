@@ -1,5 +1,7 @@
 # Urdu News · اردو خبریں
 
+<p><img src="docs/artwork/icon.png" width="96" alt="App icon"> &nbsp; <img src="docs/artwork/banner.png" width="256" alt="TV banner"></p>
+
 An Android TV app that plays Pakistani Urdu news headlines like a news channel. It's the Urdu sister of [News Feeds](https://github.com/mailmirza/World-News): one story fills the screen with its photo, headline and short description, then moves on by itself. A QR button opens the full story on your phone.
 
 ## Sources
@@ -89,6 +91,10 @@ Release builds are signed with a key that is **not** in this repo. CI reads it f
 | `URDUNEWS_KEY_PASSWORD` | key password |
 
 Every update must be signed with the same key, or Android will refuse to install it over the existing app. Google Play also needs this key later, so keep a backup.
+
+## Artwork
+
+The app icon and TV banner, with the files used to draw them, are in [`docs/artwork`](docs/artwork).
 
 ## Tech
 
