@@ -1,5 +1,8 @@
 package com.mailmirza.urdunews.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.PlatformTextStyle
@@ -29,29 +32,16 @@ internal val ErrorText = Color(0xFFFF8A80)
 
 internal val Side = 42.dp
 
-/** One of the bundled Urdu fonts (all SIL Open Font License, see FONT-LICENSE.txt). */
+/** One of the bundled Urdu fonts (SIL Open Font License, see FONT-LICENSE.txt). */
 internal data class UrduFont(val id: String, val label: String, val family: FontFamily)
 
-/**
- * Test build: four fonts to compare on the TV with the "حرف" button.
- * Android 9 lines up Nastaliq's dots and joins less precisely than a desktop browser,
- * so the final choice is made on the real screen.
- */
 internal val UrduFonts = listOf(
+    // Default. A Nastaliq designed for screens. One weight; registered for Bold too so Android never fakes a bold.
     UrduFont(
-        "nastaliq", "Noto Nastaliq",
-        FontFamily(Font(R.font.nastaliq_regular, FontWeight.Normal), Font(R.font.nastaliq_bold, FontWeight.Bold)),
-    ),
-    UrduFont(
-        // Same font with the regular weight only; the bold file may be what misaligns on Android 9.
-        "nastaliq_regular", "Noto Nastaliq (no bold)",
-        FontFamily(Font(R.font.nastaliq_regular, FontWeight.Normal), Font(R.font.nastaliq_regular, FontWeight.Bold)),
-    ),
-    UrduFont(
-        // Gulzar has one weight; registering it for Bold too stops Android faking a bold.
         "gulzar", "Gulzar",
         FontFamily(Font(R.font.gulzar_regular, FontWeight.Normal), Font(R.font.gulzar_regular, FontWeight.Bold)),
     ),
+    // The simpler upright Naskh style (as on BBC Urdu).
     UrduFont(
         "naskh", "Noto Naskh",
         FontFamily(Font(R.font.naskh_regular, FontWeight.Normal), Font(R.font.naskh_bold, FontWeight.Bold)),
@@ -60,12 +50,29 @@ internal val UrduFonts = listOf(
 
 internal fun urduFont(id: String): UrduFont = UrduFonts.find { it.id == id } ?: UrduFonts.first()
 
+/** Text size setting. Scales every text on screen together. */
+internal enum class TextSize(val id: String, val label: String, val scale: Float) {
+    SMALL("small", "Small", 0.85f),
+    MEDIUM("medium", "Medium", 1f),
+    LARGE("large", "Large", 1.15f);
+
+    companion object {
+        fun of(id: String): TextSize = entries.find { it.id == id } ?: MEDIUM
+    }
+}
+
+/** The Urdu font in use. Urdu text (news, source names, date) uses it; English labels use the system font. */
+internal val LocalUrdu = staticCompositionLocalOf { UrduFonts.first().family }
+
+@Composable
+@ReadOnlyComposable
+internal fun urdu(): FontFamily = LocalUrdu.current
+
 /**
- * Base text style for every screen. Nastaliq is much taller than Latin script, so the font's own
- * padding is kept and lines are never trimmed; otherwise the tops and tails of letters get cut off.
+ * Base text style for every screen. Urdu script is taller than Latin, so the font's own padding is
+ * kept and lines are never trimmed; otherwise the tops and tails of letters get cut off.
  */
-internal fun urduTextStyle(font: UrduFont) = TextStyle(
-    fontFamily = font.family,
+internal val BaseText = TextStyle(
     fontSynthesis = FontSynthesis.None,
     textDirection = TextDirection.ContentOrRtl,
     platformStyle = PlatformTextStyle(includeFontPadding = true),
@@ -80,15 +87,16 @@ private val urdu = Locale("ur", "PK")
 internal fun regionColor(r: Region) = Color(r.color)
 internal fun tint(r: Region) = lerp(regionColor(r), White, 0.55f)
 
-/** "ابھی", "5 منٹ پہلے", "2 گھنٹے پہلے", "3 دن پہلے". Only used for when a source was last updated. */
+/** "just now", "5 minutes ago", "2 hours ago", "3 days ago". Only used for when a source was last updated. */
 internal fun timeAgo(millis: Long): String {
-    if (millis <= 0L) return "کبھی نہیں"
+    if (millis <= 0L) return "never"
     val mins = ((System.currentTimeMillis() - millis) / 60_000L).coerceAtLeast(0)
+    fun plural(n: Long, unit: String) = if (n == 1L) "1 $unit ago" else "$n ${unit}s ago"
     return when {
-        mins < 1 -> "ابھی"
-        mins < 60 -> "$mins منٹ پہلے"
-        mins < 24 * 60 -> "${mins / 60} گھنٹے پہلے"
-        else -> "${mins / (24 * 60)} دن پہلے"
+        mins < 1 -> "just now"
+        mins < 60 -> plural(mins, "minute")
+        mins < 24 * 60 -> plural(mins / 60, "hour")
+        else -> plural(mins / (24 * 60), "day")
     }
 }
 

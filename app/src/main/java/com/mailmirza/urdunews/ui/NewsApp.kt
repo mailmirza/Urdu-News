@@ -63,6 +63,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -184,16 +186,22 @@ fun NewsApp(vm: NewsViewModel) {
             onSurface = White,
         )
     ) {
-      // Urdu reads right to left: the whole app is mirrored, and every text uses Nastaliq.
+      // Urdu reads right to left: the layout is mirrored. Urdu text uses the chosen Urdu font,
+      // English labels the system font, and every text follows the text-size setting.
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-      ProvideTextStyle(urduTextStyle(urduFont(state.fontId))) {
+      val density = LocalDensity.current
+      CompositionLocalProvider(
+          LocalUrdu provides urduFont(state.fontId).family,
+          LocalDensity provides Density(density.density, density.fontScale * TextSize.of(state.textSizeId).scale),
+      ) {
+      ProvideTextStyle(BaseText) {
         Box(
             Modifier
                 .fillMaxSize()
                 .background(Bg)
         ) {
             when (mode) {
-                Mode.SOURCES -> SourcesScreen(state = state, vm = vm)
+                Mode.SOURCES -> SettingsScreen(state = state, vm = vm)
                 else -> Player(
                     state = state,
                     region = region,
@@ -215,7 +223,6 @@ fun NewsApp(vm: NewsViewModel) {
                     onQr = { if (article != null) mode = Mode.QR },
                     onRefresh = { vm.refresh() },
                     onSources = { mode = Mode.SOURCES },
-                    onFont = { vm.nextFont() },
                 )
             }
 
@@ -260,6 +267,7 @@ fun NewsApp(vm: NewsViewModel) {
         }
       }
       }
+      }
     }
 }
 
@@ -287,7 +295,6 @@ private fun Player(
     onQr: () -> Unit,
     onRefresh: () -> Unit,
     onSources: () -> Unit,
-    onFont: () -> Unit,
 ) {
     val buttonsOn = mode == Mode.BUTTONS
     var photoShown by remember(article?.id) { mutableStateOf(false) }
@@ -302,12 +309,11 @@ private fun Player(
                 if (mode != Mode.PLAY) return@onKeyEvent false
                 val down = e.type == KeyEventType.KeyDown
                 when (e.key) {
-                    // Right to left: ◀ goes forward to the next story, ▶ goes back.
-                    Key.DirectionLeft, Key.MediaNext, Key.MediaFastForward -> {
+                    Key.DirectionRight, Key.MediaNext, Key.MediaFastForward -> {
                         if (down) onNext()
                         true
                     }
-                    Key.DirectionRight, Key.MediaPrevious, Key.MediaRewind -> {
+                    Key.DirectionLeft, Key.MediaPrevious, Key.MediaRewind -> {
                         if (down) onPrev()
                         true
                     }
@@ -344,10 +350,10 @@ private fun Player(
                 if (article == null) {
                     Text(
                         when {
-                            state.rows.isEmpty() -> "تمام ذرائع بند ہیں۔ ▼ دبا کر «ذرائع» کھولیں۔"
-                            state.refreshing || !state.loadedCache -> "خبریں لوڈ ہو رہی ہیں…"
-                            playlist.isEmpty() -> "${region.label} میں اس وقت کوئی خبر نہیں۔ ▲ دبا کر دوسرا ذریعہ چنیں۔"
-                            else -> "لوڈ ہو رہا ہے…"
+                            state.rows.isEmpty() -> "All sources are switched off. Press ▼ and open Settings."
+                            state.refreshing || !state.loadedCache -> "Loading news…"
+                            playlist.isEmpty() -> "No stories from this source right now. Press ▲ to choose another."
+                            else -> "Loading…"
                         },
                         color = Muted,
                         fontSize = 18.sp,
@@ -358,7 +364,7 @@ private fun Player(
                         targetState = article,
                         contentKey = { it.id },
                         transitionSpec = {
-                            (fadeIn(tween(450)) + slideInHorizontally(tween(450)) { -it / 25 }) togetherWith
+                            (fadeIn(tween(450)) + slideInHorizontally(tween(450)) { it / 25 }) togetherWith
                                 fadeOut(tween(200))
                         },
                         label = "story",
@@ -389,12 +395,11 @@ private fun Player(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PlayerButton("▣  QR", buttonsOn, onQr, Modifier.focusRequester(qrFocus))
-                    PlayerButton(if (paused) "▶  چلائیں" else "❚❚  روکیں", buttonsOn, onTogglePause)
-                    PlayerButton("اگلی  ‹", buttonsOn, onNext)
+                    PlayerButton(if (paused) "▶  Play" else "❚❚  Pause", buttonsOn, onTogglePause)
+                    PlayerButton("Next  ›", buttonsOn, onNext)
                     Spacer(Modifier.width(18.dp))
-                    PlayerButton("⟳  تازہ کریں", buttonsOn, onRefresh)
-                    PlayerButton("⚙  ذرائع", buttonsOn, onSources)
-                    PlayerButton("Aا  حرف", buttonsOn, onFont)
+                    PlayerButton("⟳  Refresh", buttonsOn, onRefresh)
+                    PlayerButton("⚙  Settings", buttonsOn, onSources)
                 }
             }
 
@@ -418,9 +423,9 @@ private fun Player(
                 }
                 Text(
                     when {
-                        buttonsOn -> "◀ ▶ چنیں · OK منتخب · ▲ واپس خبر پر"
-                        paused -> "❚❚ رکا ہوا · OK چلائیں · ▲ ذرائع · ◀ اگلی ▶ پچھلی · ▼ QR اور مزید"
-                        else -> "▲ ذرائع · ◀ اگلی ▶ پچھلی · OK روکیں · ▼ QR اور مزید"
+                        buttonsOn -> "◀ ▶ Choose · OK Select · ▲ Back to story"
+                        paused -> "❚❚ Paused · OK Play · ▲ Sources · ◀ ▶ Previous / Next · ▼ More"
+                        else -> "▲ Sources · ◀ ▶ Previous / Next · OK Pause · ▼ More"
                     },
                     color = Muted,
                     fontSize = 8.sp,
@@ -467,6 +472,7 @@ private fun Backdrop(article: Article?, region: Region, onPhoto: (Boolean) -> Un
         if (article != null) {
             Text(
                 article.sourceName,
+                fontFamily = urdu(),
                 color = White.copy(alpha = 0.07f),
                 fontSize = 52.sp,
                 fontWeight = FontWeight.Bold,
@@ -555,14 +561,15 @@ private fun TopBar(state: NewsUiState, region: Region) {
             .padding(start = Side, end = Side, top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("اردو", color = Red, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(" خبریں", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("اردو", color = Red, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = urdu())
+        Text(" خبریں", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = urdu())
         Spacer(Modifier.width(22.dp))
         state.allRegions.forEach { r ->
             val active = r.id == region.id
             val hasStories = state.playlists[r.id].orEmpty().isNotEmpty()
             Text(
                 r.label,
+                fontFamily = urdu(),
                 color = when {
                     active -> Color(0xFF111111)
                     hasStories -> Color(0xFFBBBBBB)
@@ -580,10 +587,10 @@ private fun TopBar(state: NewsUiState, region: Region) {
         Spacer(Modifier.weight(1f))
         Text(
             when {
-                state.refreshing -> "اپ ڈیٹ ہو رہا ہے…"
+                state.refreshing -> "Updating…"
                 state.lastRefresh == 0L -> ""
-                state.rows.any { it.error != null } -> "کچھ ذرائع دستیاب نہیں · ${clockTime(state.lastRefresh)}"
-                else -> "آخری اپ ڈیٹ ${clockTime(state.lastRefresh)}"
+                state.rows.any { it.error != null } -> "Some sources offline · ${clockTime(state.lastRefresh)}"
+                else -> "Updated ${clockTime(state.lastRefresh)}"
             },
             color = Dim,
             fontSize = 8.sp,
@@ -591,6 +598,7 @@ private fun TopBar(state: NewsUiState, region: Region) {
         )
         Text(
             dateLine(now),
+            fontFamily = urdu(),
             color = White,
             fontSize = 10.sp,
         )
@@ -603,6 +611,7 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 region.label,
+                fontFamily = urdu(),
                 color = White,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -623,6 +632,7 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
         Spacer(Modifier.height(4.dp))
         Text(
             a.title,
+            fontFamily = urdu(),
             color = White,
             fontSize = 20.sp,
             lineHeight = 40.sp,
@@ -634,6 +644,7 @@ private fun Story(a: Article, region: Region, position: String, narrow: Boolean)
             Spacer(Modifier.height(6.dp))
             Text(
                 a.summary,
+                fontFamily = urdu(),
                 color = Light,
                 fontSize = 12.sp,
                 lineHeight = 25.sp,
@@ -675,14 +686,14 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            if (region.id == Regions.ALL.id) "آگے" else "آگے\n${region.label}",
+            if (region.id == Regions.ALL.id) "UP NEXT" else "UP NEXT\n${region.label}",
             color = tint(region),
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.width(96.dp),
         )
         if (upcoming.isEmpty()) {
-            Text("${region.label} کی آخری خبر", color = Dim, fontSize = 10.sp, modifier = Modifier.weight(1f))
+            Text("Last story from this source", color = Dim, fontSize = 10.sp, modifier = Modifier.weight(1f))
         } else {
             upcoming.forEach { a ->
                 val r = state.regionOfFeed(a.sourceId) ?: region
@@ -695,6 +706,7 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
                     Column(Modifier.weight(1f)) {
                         Text(
                             a.sourceName,
+                            fontFamily = urdu(),
                             color = tint(r),
                             fontSize = 8.sp,
                             maxLines = 1,
@@ -702,6 +714,7 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
                         )
                         Text(
                             a.title,
+                            fontFamily = urdu(),
                             color = Light,
                             fontSize = 10.sp,
                             lineHeight = 20.sp,
@@ -714,7 +727,7 @@ private fun UpNext(state: NewsUiState, region: Region, upcoming: List<Article>, 
             repeat(3 - upcoming.size) { Spacer(Modifier.weight(1f)) }
         }
         Text(
-            if (thenRegion != null) "پھر: ${thenRegion.label} ‹" else "پھر: دوبارہ شروع ‹",
+            if (thenRegion != null) "Then: ${thenRegion.label}" else "Then: start again",
             color = Color(0xFFCCCCCC),
             fontSize = 8.sp,
             modifier = Modifier.padding(start = 4.dp),
@@ -763,9 +776,9 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                 .padding(start = Side, end = Side, bottom = 44.dp)
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("ذریعہ منتخب کریں", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Choose a source", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "◀ ▶ چنیں · OK چلائیں · BACK بند کریں",
+                    "◀ ▶ Choose · OK Play · BACK Close",
                     color = Dim,
                     fontSize = 9.sp,
                     modifier = Modifier.padding(start = 14.dp, bottom = 3.dp),
@@ -776,10 +789,10 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                 state.allRegions.forEach { r ->
                     val list = state.playlists[r.id].orEmpty()
                     val feeds = if (r.id == Regions.ALL.id) {
-                        "تمام ذرائع، باری باری"
+                        "Every source, in turn"
                     } else {
                         state.feeds.find { it.regionId == r.id }?.let { f ->
-                            if (f.enabled) hostOf(f.url) else "بند ہے"
+                            if (f.enabled) hostOf(f.url) else "Switched off"
                         }.orEmpty()
                     }
                     Card(
@@ -807,7 +820,7 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                                 )
                                 .padding(14.dp)
                         ) {
-                            Text(r.label, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(r.label, fontFamily = urdu(), color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Text(
                                 feeds,
                                 color = Color(0xFFDDDDDD),
@@ -820,6 +833,7 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                             list.firstOrNull()?.let {
                                 Text(
                                     it.title,
+                                    fontFamily = urdu(),
                                     color = Color(0xFFEEEEEE),
                                     fontSize = 9.sp,
                                     lineHeight = 19.sp,
@@ -828,7 +842,7 @@ private fun RegionPicker(state: NewsUiState, current: Region, focus: FocusReques
                                 )
                             }
                             Text(
-                                "${list.size} خبریں" + if (r.id == current.id) " · ابھی چل رہا ہے" else "",
+                                "${list.size} stories" + if (r.id == current.id) " · now playing" else "",
                                 color = White,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
@@ -860,7 +874,7 @@ private fun QrOverlay(article: Article, focus: FocusRequester, onClose: () -> Un
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                "مکمل خبر",
+                "FULL STORY",
                 color = Red,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
@@ -869,7 +883,7 @@ private fun QrOverlay(article: Article, focus: FocusRequester, onClose: () -> Un
             QrCode(article.link, Modifier.size(195.dp))
             Spacer(Modifier.height(12.dp))
             Text(
-                "پوری خبر پڑھنے کے لیے فون سے اسکین کریں",
+                "Scan with your phone to read the full story",
                 color = White,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -888,7 +902,7 @@ private fun QrOverlay(article: Article, focus: FocusRequester, onClose: () -> Un
                 ),
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 7.dp),
             ) {
-                Text("بند کریں", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("Close", fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

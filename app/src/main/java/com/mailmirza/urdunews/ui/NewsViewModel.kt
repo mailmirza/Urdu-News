@@ -41,8 +41,10 @@ data class NewsUiState(
     val playlists: Map<String, List<Article>> = emptyMap(),
     /** Short message shown for a few seconds. */
     val toast: String? = null,
-    /** Which bundled Urdu font is in use (test build: switchable with the "حرف" button). */
+    /** Which bundled Urdu font is in use (Settings). */
     val fontId: String = "",
+    /** Text size: small, medium or large (Settings). */
+    val textSizeId: String = "medium",
 ) {
     val allRegions: List<Region> get() = listOf(Regions.ALL) + regions
     fun region(id: String): Region? = allRegions.find { it.id == id }
@@ -57,7 +59,12 @@ class NewsViewModel(app: Application) : AndroidViewModel(app) {
     private val snapshots = mutableMapOf<String, FeedSnapshot>()
 
     private val _state = MutableStateFlow(
-        NewsUiState(feeds = config.feeds, regions = config.regions, fontId = urduFont(store.fontId).id)
+        NewsUiState(
+            feeds = config.feeds,
+            regions = config.regions,
+            fontId = urduFont(store.fontId).id,
+            textSizeId = TextSize.of(store.textSizeId).id,
+        )
     )
     val state: StateFlow<NewsUiState> = _state.asStateFlow()
 
@@ -122,13 +129,16 @@ class NewsViewModel(app: Application) : AndroidViewModel(app) {
         if (!f.enabled && snapshots[id]?.articles.isNullOrEmpty()) refresh(setOf(id))
     }
 
-    /** Switches to the next bundled font and remembers it. */
-    fun nextFont() {
-        val i = UrduFonts.indexOfFirst { it.id == _state.value.fontId }
-        val next = UrduFonts[(i + 1) % UrduFonts.size]
-        store.fontId = next.id
-        _state.update { it.copy(fontId = next.id) }
-        showToast("حرف: ${next.label}  (${UrduFonts.indexOf(next) + 1}/${UrduFonts.size})")
+    fun setFont(id: String) {
+        val f = urduFont(id)
+        store.fontId = f.id
+        _state.update { it.copy(fontId = f.id) }
+    }
+
+    fun setTextSize(id: String) {
+        val t = TextSize.of(id)
+        store.textSizeId = t.id
+        _state.update { it.copy(textSizeId = t.id) }
     }
 
     fun showToast(message: String) {

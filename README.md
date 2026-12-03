@@ -15,23 +15,32 @@ The **top 10 stories from each source**, in the order the publisher lists them. 
 | 24 نیوز | https://www.24urdu.com/rss/latest |
 | ڈان نیوز | https://www.dawnnews.tv/feeds/latest-news (dates are wrong at the source; stories are current) |
 
-**سب** (All) plays one story from each source in turn. The sources are in [`Models.kt`](app/src/main/java/com/mailmirza/urdunews/data/Models.kt), and **ذرائع** (Sources) on the TV switches each one on or off.
+**سب** (All) plays one story from each source in turn. The sources are in [`Models.kt`](app/src/main/java/com/mailmirza/urdunews/data/Models.kt) and Settings on the TV switches each one on or off.
 
 ## On screen
 
-- **Right to left.** The whole layout is mirrored for Urdu, and all text uses **Noto Nastaliq Urdu**, which is bundled with the app. The font is under the SIL Open Font License (see [FONT-LICENSE.txt](FONT-LICENSE.txt)).
-- **One story at a time.** Each story stays for 12 seconds, with a progress bar. The photo sits on the left and fades into the dark behind the text; sources without photos get their own colour.
+- **Urdu news, English controls.** Headlines, descriptions, source names and the date are in Urdu. Buttons, hints and Settings are in English.
+- **Right to left.** The layout is mirrored for Urdu: the text sits on the right, and the photo on the left fades into the dark behind it. Sources without photos get their own colour.
+- **One story at a time.** Each story stays for 12 seconds, with a progress bar.
 - **Refreshing.** The app checks every 5 minutes while it's open and refreshes when the news is more than 30 minutes old. If a source is down, its last stories stay on screen.
+
+## Settings (▼ then ⚙ Settings)
+
+- **Font:** **Gulzar** (default), a Nastaliq designed for screens, or **Noto Naskh**. Both are bundled under the SIL Open Font License (see [FONT-LICENSE.txt](FONT-LICENSE.txt)).
+- **Text size:** Small, Medium (default) or Large. Scales all text together.
+- **Sources:** switch each source on or off.
+
+All choices are remembered on the TV.
 
 ## Remote
 
 | Key | Action |
 |---|---|
-| ◀ | Next story |
-| ▶ | Previous story |
+| ▶ | Next story |
+| ◀ | Previous story |
 | ▲ | Choose a source |
 | OK | Pause / play |
-| ▼ | Buttons: QR, Pause, Next, Refresh, Sources |
+| ▼ | Buttons: QR, Pause, Next, Refresh, Settings |
 | BACK | Close whatever is open |
 
 ## Build

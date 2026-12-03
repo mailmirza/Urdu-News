@@ -33,8 +33,13 @@ class ConfigStore(context: Context) {
         get() = prefs.getString(KEY_FONT, null).orEmpty()
         set(value) = prefs.edit().putString(KEY_FONT, value).apply()
 
+    var textSizeId: String
+        get() = prefs.getString(KEY_SIZE, null).orEmpty()
+        set(value) = prefs.edit().putString(KEY_SIZE, value).apply()
+
     private companion object {
         const val KEY_OFF = "switched_off_sources"
         const val KEY_FONT = "font"
+        const val KEY_SIZE = "text_size"
     }
 }
