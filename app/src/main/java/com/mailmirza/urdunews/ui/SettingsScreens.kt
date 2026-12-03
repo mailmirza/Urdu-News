@@ -48,6 +48,7 @@ private fun ScreenTitle(subtitle: String, hint: String) {
     }
 }
 
+@Composable
 private fun focusCardBorder(radius: Int = 6) = CardDefaults.border(
     focusedBorder = Border(BorderStroke(2.dp, White), shape = RoundedCornerShape(radius.dp)),
 )
