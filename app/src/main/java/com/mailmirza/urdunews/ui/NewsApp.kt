@@ -186,7 +186,7 @@ fun NewsApp(vm: NewsViewModel) {
     ) {
       // Urdu reads right to left: the whole app is mirrored, and every text uses Nastaliq.
       CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-      ProvideTextStyle(UrduText) {
+      ProvideTextStyle(urduTextStyle(urduFont(state.fontId))) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -215,6 +215,7 @@ fun NewsApp(vm: NewsViewModel) {
                     onQr = { if (article != null) mode = Mode.QR },
                     onRefresh = { vm.refresh() },
                     onSources = { mode = Mode.SOURCES },
+                    onFont = { vm.nextFont() },
                 )
             }
 
@@ -248,8 +249,8 @@ fun NewsApp(vm: NewsViewModel) {
                 Text(
                     "✓  ${state.toast.orEmpty()}",
                     color = Color(0xFFC8F0D6),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .background(Color(0xFF1F3A28), RoundedCornerShape(6.dp))
                         .border(1.dp, Color(0xFF2F6B45), RoundedCornerShape(6.dp))
@@ -286,6 +287,7 @@ private fun Player(
     onQr: () -> Unit,
     onRefresh: () -> Unit,
     onSources: () -> Unit,
+    onFont: () -> Unit,
 ) {
     val buttonsOn = mode == Mode.BUTTONS
     var photoShown by remember(article?.id) { mutableStateOf(false) }
@@ -392,6 +394,7 @@ private fun Player(
                     Spacer(Modifier.width(18.dp))
                     PlayerButton("⟳  تازہ کریں", buttonsOn, onRefresh)
                     PlayerButton("⚙  ذرائع", buttonsOn, onSources)
+                    PlayerButton("Aا  حرف", buttonsOn, onFont)
                 }
             }
 

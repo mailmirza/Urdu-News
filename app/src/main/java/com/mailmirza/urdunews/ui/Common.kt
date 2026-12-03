@@ -6,6 +6,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDirection
@@ -28,18 +29,44 @@ internal val ErrorText = Color(0xFFFF8A80)
 
 internal val Side = 42.dp
 
-/** Noto Nastaliq Urdu, bundled in res/font (SIL Open Font License, see FONT-LICENSE.txt). */
-internal val Nastaliq = FontFamily(
-    Font(R.font.nastaliq_regular, FontWeight.Normal),
-    Font(R.font.nastaliq_bold, FontWeight.Bold),
+/** One of the bundled Urdu fonts (all SIL Open Font License, see FONT-LICENSE.txt). */
+internal data class UrduFont(val id: String, val label: String, val family: FontFamily)
+
+/**
+ * Test build: four fonts to compare on the TV with the "حرف" button.
+ * Android 9 lines up Nastaliq's dots and joins less precisely than a desktop browser,
+ * so the final choice is made on the real screen.
+ */
+internal val UrduFonts = listOf(
+    UrduFont(
+        "nastaliq", "Noto Nastaliq",
+        FontFamily(Font(R.font.nastaliq_regular, FontWeight.Normal), Font(R.font.nastaliq_bold, FontWeight.Bold)),
+    ),
+    UrduFont(
+        // Same font with the regular weight only; the bold file may be what misaligns on Android 9.
+        "nastaliq_regular", "Noto Nastaliq (no bold)",
+        FontFamily(Font(R.font.nastaliq_regular, FontWeight.Normal), Font(R.font.nastaliq_regular, FontWeight.Bold)),
+    ),
+    UrduFont(
+        // Gulzar has one weight; registering it for Bold too stops Android faking a bold.
+        "gulzar", "Gulzar",
+        FontFamily(Font(R.font.gulzar_regular, FontWeight.Normal), Font(R.font.gulzar_regular, FontWeight.Bold)),
+    ),
+    UrduFont(
+        "naskh", "Noto Naskh",
+        FontFamily(Font(R.font.naskh_regular, FontWeight.Normal), Font(R.font.naskh_bold, FontWeight.Bold)),
+    ),
 )
+
+internal fun urduFont(id: String): UrduFont = UrduFonts.find { it.id == id } ?: UrduFonts.first()
 
 /**
  * Base text style for every screen. Nastaliq is much taller than Latin script, so the font's own
  * padding is kept and lines are never trimmed; otherwise the tops and tails of letters get cut off.
  */
-internal val UrduText = TextStyle(
-    fontFamily = Nastaliq,
+internal fun urduTextStyle(font: UrduFont) = TextStyle(
+    fontFamily = font.family,
+    fontSynthesis = FontSynthesis.None,
     textDirection = TextDirection.ContentOrRtl,
     platformStyle = PlatformTextStyle(includeFontPadding = true),
     lineHeightStyle = LineHeightStyle(

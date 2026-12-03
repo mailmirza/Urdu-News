@@ -29,7 +29,12 @@ class ConfigStore(context: Context) {
             .apply()
     }
 
+    var fontId: String
+        get() = prefs.getString(KEY_FONT, null).orEmpty()
+        set(value) = prefs.edit().putString(KEY_FONT, value).apply()
+
     private companion object {
         const val KEY_OFF = "switched_off_sources"
+        const val KEY_FONT = "font"
     }
 }
